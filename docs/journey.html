@@ -329,6 +329,7 @@ footer a { color: var(--acc); }
     <table class="days-t rv" aria-label="One line per day, newest first">
       <thead><tr><th>Day</th><th>What we tried</th><th>Result</th><th class="ds">Verdict</th></tr></thead>
       <tbody>
+        <tr><td class="dd"><a href="#d9">Day 9</a><small>Nov 19–20</small></td><td class="dw">First night: prune, skip, router, lookup vs the gate</td><td class="dr">+57% vs stock; every candidate rejected</td><td class="ds"><span class="st dropped">rejected</span></td></tr>
         <tr><td class="dd"><a href="#d8">Day 8</a><small>Nov 18</small></td><td class="dw">Plan: prune, repair, reward-trained router, lookups, a nightly gate</td><td class="dr">no result yet</td><td class="ds"><span class="st next">next</span></td></tr>
         <tr><td class="dd"><a href="#d7">Day 7</a><small>Nov 16–17</small></td><td class="dw">Expert layer in Mojo, on llama.cpp's own CUDA stream</td><td class="dr">31.9 → 49–54 tok/s</td><td class="ds"><span class="st kept">kept</span></td></tr>
         <tr><td class="dd"><a href="#d6">Day 6</a><small>Nov 6–7</small></td><td class="dw">Profile from my chats + exclusive tiers + CPU while GPU</td><td class="dr">17.7 → 22.2 tok/s vs stock</td><td class="ds"><span class="st kept">kept</span></td></tr>
@@ -621,6 +622,36 @@ footer a { color: var(--acc); }
         </div>
       </article>
 
+      <!-- DAY 9 -->
+      <article class="day" id="d9">
+        <div class="dnum"><span class="k">Day</span><b>9</b><small>Nov 19–20<br>night 1</small></div>
+        <div class="card dcard rv">
+          <span class="k">🌙 The question</span>
+          <h3>Night 1: does anything pass the gate?</h3>
+          <p class="tried"><b>Tried.</b> Built the yardstick first: about 350 of my own chat sessions split by date, a 62-task bench frozen before the first run, and the untouched model's log-probabilities on the FROZEN week as the teacher. Then the first night: the champion, stock llama.cpp, and one candidate from each family, all on FROZEN.</p>
+          <div class="outs">
+            <div class="out ok"><span class="ol">✅ Worked</span><ul>
+              <li><b>Mojo layer on my FROZEN chats: 32.1 vs 20.5 tok/s</b> for stock llama.cpp (+57%), the same 60 of 62 tasks.</li>
+              <li><b>New runtime pieces proven on the real model:</b> router weights loaded from a file match the model's own to every digit; a token-indexed table lands where expected (max error 1.6e-4); kernels compiled per expert shape give byte-identical text.</li>
+              <li><b>Lookup table vs just dropping all 13,101 CPU experts, at equal compute:</b> KL 0.502 vs 0.522, 4% better. On the Mac (Granite-3B) the same idea was 31–56% better.</li>
+            </ul></div>
+            <div class="out no"><span class="ol">❌ Failed</span><ul>
+              <li><b>Prune 25% of experts, reroute:</b> 41.4 tok/s (+29%) but KL 0.130, top-1 83.5%. Rejected.</li>
+              <li><b>Skip picks under gate weight 0.065:</b> 46.3 tok/s (+44%), KL 0.163. Rejected.</li>
+              <li><b>Router retrained for locality:</b> GPU hits 88.3% → 96.0%, but KL 0.352, top-1 74.1%. Rejected.</li>
+              <li><b>Layer-by-layer repair adapters:</b> remove 0.03% of the error on Qwen, and break the model on the Mac (KL 0.84 → 9–10). Only end-to-end training repairs (Mac: 0.84 → 0.46), and that needs float weights this box doesn't hold.</li>
+            </ul></div>
+            <div class="out back"><span class="ol">↩️ Retracted</span><ul>
+              <li><b>The gate's noise floor.</b> 0.026 came from coding text. On my chat text, stock llama.cpp at a different batch size is already KL 0.079 from itself and the champion 0.075, so a gate of 0.05 can promote nothing on this test. The gate stays as written; flagged for a second look.</li>
+            </ul></div>
+          </div>
+          <div class="lesson"><span class="k">💡 The lesson</span><p>Measure the yardstick's own noise on the test set before setting a gate from it. Also: three hard power-offs under GPU load, then the house move; nights 2 and 3 never ran.</p></div>
+          <div class="files"><span class="fl">📄 Numbers</span>
+            <a class="more" href="nights/2026-11-20.json">night 1 (json)</a>
+          </div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -631,7 +662,7 @@ footer a { color: var(--acc); }
       <div class="card us rv"><div class="n">~49–54<small>tok/s decode, short chat</small></div><h3>Mojo expert layer, on llama.cpp's own stream</h3><p>Qwen3.8-Flash-Next (125B MoE + 51B n-gram table, 111 GB at 4-bit) on 2× RTX 3090 + 64 GB RAM. Measured back to back against my pinned llama.cpp stack at 31.9 tok/s. Greedy text byte-identical across paths.</p></div>
       <div class="card rv"><div class="n">38 vs 27<small>tok/s after a 25K prompt</small></div><h3>Long context holds up</h3><p>A 25K-token prompt runs at 181–187 tok/s (pinned stack 163), and decode afterwards stays near 38 tok/s. Short prompts are level with llama.cpp, not ahead.</p></div>
       <div class="card rv"><div class="n">30% → 79%</div><h3>The learning is personal</h3><p>A profile from my chat history: 30% of the experts serve 79% of picks in new conversations. Someone else's profile: 44%. On text unlike my chats, the stack can be slower than stock.</p></div>
-      <div class="card us rv"><span class="k">Next · Day 8 onward</span><h3>The nightly loop</h3><p>Prune, repair, reward-train the router, try lookups, and keep only what passes a frozen test. One storyboard frame per night lands <a href="#nightly">above</a>.</p></div>
+      <div class="card us rv"><span class="k">Now · Day 9 onward</span><h3>The nightly loop runs</h3><p>On my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score. Every candidate so far trades too much quality for its speed, and the gate sits below this test's own noise (flagged). One storyboard frame per night lands <a href="#nightly">above</a>.</p></div>
     </div>
     <div class="card rv" style="margin-top:16px"><span class="k">Prior art</span><h3>Much of this has been done before</h3><p>Expert offloading, profile-driven placement, learned prefetch and router bias toward cached experts all have prior work, listed in <a href="https://github.com/abhisheksreesaila/omxpert-dispatch/blob/main/docs/PRIOR_ART.md">PRIOR_ART.md</a>. Our angle is narrower: a personal, per-task profile plus learned prediction, tested end to end on consumer hardware, and measured honestly, including what failed.</p></div>
   </section>

@@ -20,6 +20,7 @@ Key: ✅ worked · ❌ failed · ↩️ retracted · 💡 the lesson · 📄 lab
 
 | Day | What we tried | Result | Verdict |
 |---|---|---|---|
+| Day 9 · Nov 19–20 | First night: prune, skip, router, lookup vs the gate | +57% vs stock; every candidate rejected | rejected |
 | Day 8 · Nov 18 | Plan: prune, repair, reward-trained router, lookups, a nightly gate | no result yet | next |
 | Day 7 · Nov 16–17 | Expert layer in Mojo, on llama.cpp's own CUDA stream | 31.9 → 49–54 tok/s | kept |
 | Day 6 · Nov 6–7 | Profile from my chats + exclusive tiers + CPU while GPU | 17.7 → 22.2 tok/s vs stock | kept |
@@ -261,12 +262,36 @@ Speed pairs were measured the same day against the reference named; references c
 
 ---
 
+## Day 9 · Nov 19–20 (night 1) 🌙 Night 1: does anything pass the gate?
+
+**Tried.** Built the yardstick first: about 350 of my own chat sessions split by date, a 62-task bench frozen before the first run, and the untouched model's log-probabilities on the FROZEN week as the teacher. Then the first night: the champion, stock llama.cpp, and one candidate from each family, all on FROZEN.
+
+✅ **Worked**
+- **Mojo layer on my FROZEN chats: 32.1 vs 20.5 tok/s** for stock llama.cpp (+57%), the same 60 of 62 tasks.
+- **New runtime pieces proven on the real model:** router weights loaded from a file match the model's own to every digit; a token-indexed table lands where expected (max error 1.6e-4); kernels compiled per expert shape give byte-identical text.
+- **Lookup table vs just dropping all 13,101 CPU experts, at equal compute:** KL 0.502 vs 0.522, 4% better. On the Mac (Granite-3B) the same idea was 31–56% better.
+
+❌ **Failed**
+- **Prune 25% of experts, reroute:** 41.4 tok/s (+29%) but KL 0.130, top-1 83.5%. Rejected.
+- **Skip picks under gate weight 0.065:** 46.3 tok/s (+44%), KL 0.163. Rejected.
+- **Router retrained for locality:** GPU hits 88.3% → 96.0%, but KL 0.352, top-1 74.1%. Rejected.
+- **Layer-by-layer repair adapters:** remove 0.03% of the error on Qwen, and break the model on the Mac (KL 0.84 → 9–10). Only end-to-end training repairs (Mac: 0.84 → 0.46), and that needs float weights this box doesn't hold.
+
+↩️ **Retracted**
+- **The gate's noise floor.** 0.026 came from coding text. On my chat text, stock llama.cpp at a different batch size is already KL 0.079 from itself and the champion 0.075, so a gate of 0.05 can promote nothing on this test. The gate stays as written; flagged for a second look.
+
+💡 **The lesson:** Measure the yardstick's own noise on the test set before setting a gate from it. Also: three hard power-offs under GPU load, then the house move; nights 2 and 3 never ran.
+
+📄 [night 1 numbers](nights/2026-11-20.json)
+
+---
+
 ## Where it stands
 
 - **Mojo expert layer, on llama.cpp's own stream:** ~49–54 tok/s decode on short chat for Qwen3.8-Flash-Next (125B MoE + 51B n-gram table, 111 GB at 4-bit) on 2× RTX 3090 + 64 GB RAM, measured back to back against my pinned llama.cpp stack at 31.9. Greedy text byte-identical across paths.
 - **Long context holds up:** a 25K-token prompt at 181–187 tok/s (pinned stack 163), decode afterwards near 38 tok/s (27). Short prompts are level with llama.cpp, not ahead.
 - **The learning is personal:** 30% of experts serve 79% of picks in new conversations from my profile; someone else's profile serves 44%. On text unlike my chats, the stack can be slower than stock.
-- **Next (Day 8 onward):** the nightly loop. Prune, repair, reward-train the router, try lookups, and keep only what passes a frozen test.
+- **The nightly loop runs (Day 9):** on my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score; every candidate so far trades too much quality for its speed, and the gate itself sits below this test's noise (flagged). Nights 2 to 4 refine one candidate per family.
 - **Prior art.** Expert offloading, profile-driven placement, learned prefetch, router tuning for locality and expert pruning all have prior work, listed in [PRIOR_ART.md](PRIOR_ART.md). The angle here is narrower: one person's profile and one person's nightly tuning, tested end to end on consumer hardware, including what failed.
 
 ## Credits
