@@ -20,6 +20,7 @@ Key: ✅ worked · ❌ failed · ↩️ retracted · 💡 the lesson · 📄 lab
 
 | Day | What we tried | Result | Verdict |
 |---|---|---|---|
+| Day 10 · Nov 21–24 | Cold experts at 3 bits; speed noise; guess the next layer early | 3-bit cold KL 0.157, worse than pruning; power cuts | dropped |
 | Day 9 · Nov 19–20 | First night: prune, skip, router, lookup vs the gate | +57% vs stock; every candidate rejected | rejected |
 | Day 8 · Nov 18 | Plan: prune, repair, reward-trained router, lookups, a nightly gate | no result yet | next |
 | Day 7 · Nov 16–17 | Expert layer in Mojo, on llama.cpp's own CUDA stream | 31.9 → 49–54 tok/s | kept |
@@ -286,12 +287,29 @@ Speed pairs were measured the same day against the reference named; references c
 
 ---
 
+## Day 10 · Nov 21–24 (by day; nights lost to power) 🔋 Can cold experts be shrunk instead of dropped, and how noisy is the speed?
+
+**Tried.** Back from the move, with GPU work allowed by day whenever the GPUs were free. Three questions: does a 3-bit copy of the model, or of only its cold experts, stay close to the untouched 4-bit model; how far does decode speed move between identical runs; and can a layer's experts be guessed one layer early.
+
+✅ **Worked**
+- **Speed noise, a first look (not yet a claim):** two copies of the Mojo layer with identical math ran 1.5% apart in one block. Across two blocks the Mojo layer ran 40–43 tok/s and stock llama.cpp 19–24 on my FROZEN chats, about 1.8×. Only 2 rounds in one block and 1 in the other before power cuts; the bar is at least 3 alternating runs in one block.
+- **Guessing the next layer's experts** (each layer's own router applied to the previous layer's input, offline on 8,192 tokens): 64.6% of picks at 10 guesses, 78.2% at 16. The previous token's picks: 30.7% and 37.6%.
+
+❌ **Failed**
+- **The whole model at 3 bits:** KL 0.253, top-1 76.4% against the 4-bit model. Too far.
+- **Only the cold experts at 3 bits:** an offline estimate put its error at a fifth of dropping them, but end to end it lands at KL 0.157, top-1 81.9%: worse than pruning the coldest 25% (0.130), for 27% fewer cold bytes. Parked.
+- **Prefetching the guessed experts:** here the cold experts already sit in RAM and the CPU reads them once, so uploading guesses (about 1 in 4 right at 16 guesses) moves more memory than it saves. Parked until a setup where cold experts live on SSD.
+
+💡 **The lesson:** An offline proxy can rank an idea 5× better than the baseline and still lose end to end. Get the end-to-end number before writing kernels. Also: six hard power-offs under GPU and full CPU load, the last with both GPUs capped at 280 W; 4 of 5 nights so far were lost, and GPU work waits on a power fix.
+
+---
+
 ## Where it stands
 
 - **Mojo expert layer, on llama.cpp's own stream:** ~49–54 tok/s decode on short chat for Qwen3.8-Flash-Next (125B MoE + 51B n-gram table, 111 GB at 4-bit) on 2× RTX 3090 + 64 GB RAM, measured back to back against my pinned llama.cpp stack at 31.9. Greedy text byte-identical across paths.
 - **Long context holds up:** a 25K-token prompt at 181–187 tok/s (pinned stack 163), decode afterwards near 38 tok/s (27). Short prompts are level with llama.cpp, not ahead.
 - **The learning is personal:** 30% of experts serve 79% of picks in new conversations from my profile; someone else's profile serves 44%. On text unlike my chats, the stack can be slower than stock.
-- **The nightly loop runs (Day 9):** on my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score; every candidate so far trades too much quality for its speed, and the gate itself sits below this test's noise (flagged). Nights 2 to 4 refine one candidate per family.
+- **The nightly loop runs (Day 9):** on my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score; every candidate so far trades too much quality for its speed, and the gate itself sits below this test's noise (flagged). Day 10: shrinking cold experts to 3 bits costs more quality than pruning them; nights since then lost to hard power-offs, GPU work on hold.
 - **Prior art.** Expert offloading, profile-driven placement, learned prefetch, router tuning for locality and expert pruning all have prior work, listed in [PRIOR_ART.md](PRIOR_ART.md). The angle here is narrower: one person's profile and one person's nightly tuning, tested end to end on consumer hardware, including what failed.
 
 ## Credits

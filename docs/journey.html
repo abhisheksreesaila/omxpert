@@ -329,6 +329,7 @@ footer a { color: var(--acc); }
     <table class="days-t rv" aria-label="One line per day, newest first">
       <thead><tr><th>Day</th><th>What we tried</th><th>Result</th><th class="ds">Verdict</th></tr></thead>
       <tbody>
+        <tr><td class="dd"><a href="#d10">Day 10</a><small>Nov 21–24</small></td><td class="dw">Cold experts at 3 bits; speed noise; guess the next layer early</td><td class="dr">3-bit cold KL 0.157, worse than pruning; power cuts</td><td class="ds"><span class="st dropped">dropped</span></td></tr>
         <tr><td class="dd"><a href="#d9">Day 9</a><small>Nov 19–20</small></td><td class="dw">First night: prune, skip, router, lookup vs the gate</td><td class="dr">+57% vs stock; every candidate rejected</td><td class="ds"><span class="st dropped">rejected</span></td></tr>
         <tr><td class="dd"><a href="#d8">Day 8</a><small>Nov 18</small></td><td class="dw">Plan: prune, repair, reward-trained router, lookups, a nightly gate</td><td class="dr">no result yet</td><td class="ds"><span class="st next">next</span></td></tr>
         <tr><td class="dd"><a href="#d7">Day 7</a><small>Nov 16–17</small></td><td class="dw">Expert layer in Mojo, on llama.cpp's own CUDA stream</td><td class="dr">31.9 → 49–54 tok/s</td><td class="ds"><span class="st kept">kept</span></td></tr>
@@ -652,6 +653,28 @@ footer a { color: var(--acc); }
         </div>
       </article>
 
+      <!-- DAY 10 -->
+      <article class="day" id="d10">
+        <div class="dnum"><span class="k">Day</span><b>10</b><small>Nov 21–24<br>by day</small></div>
+        <div class="card dcard rv">
+          <span class="k">🔋 The question</span>
+          <h3>Can cold experts be shrunk instead of dropped, and how noisy is the speed?</h3>
+          <p class="tried"><b>Tried.</b> Back from the move, with GPU work allowed by day whenever the GPUs were free. Three questions: does a 3-bit copy of the model, or of only its cold experts, stay close to the untouched 4-bit model; how far does decode speed move between identical runs; and can a layer's experts be guessed one layer early.</p>
+          <div class="outs">
+            <div class="out ok"><span class="ol">✅ Worked</span><ul>
+              <li><b>Speed noise, a first look (not yet a claim):</b> two copies of the Mojo layer with identical math ran 1.5% apart in one block. Across two blocks the Mojo layer ran 40–43 tok/s and stock llama.cpp 19–24 on my FROZEN chats, about 1.8×. Only 2 rounds in one block and 1 in the other before power cuts; the bar is at least 3 alternating runs in one block.</li>
+              <li><b>Guessing the next layer's experts</b> (each layer's own router applied to the previous layer's input, offline on 8,192 tokens): 64.6% of picks at 10 guesses, 78.2% at 16. The previous token's picks: 30.7% and 37.6%.</li>
+            </ul></div>
+            <div class="out no"><span class="ol">❌ Failed</span><ul>
+              <li><b>The whole model at 3 bits:</b> KL 0.253, top-1 76.4% against the 4-bit model. Too far.</li>
+              <li><b>Only the cold experts at 3 bits:</b> an offline estimate put its error at a fifth of dropping them, but end to end it lands at KL 0.157, top-1 81.9%: worse than pruning the coldest 25% (0.130), for 27% fewer cold bytes. Parked.</li>
+              <li><b>Prefetching the guessed experts:</b> here the cold experts already sit in RAM and the CPU reads them once, so uploading guesses (about 1 in 4 right at 16 guesses) moves more memory than it saves. Parked until a setup where cold experts live on SSD.</li>
+            </ul></div>
+          </div>
+          <div class="lesson"><span class="k">💡 The lesson</span><p>An offline proxy can rank an idea 5× better than the baseline and still lose end to end. Get the end-to-end number before writing kernels. Also: six hard power-offs under GPU and full CPU load, the last with both GPUs capped at 280 W; 4 of 5 nights so far were lost, and GPU work waits on a power fix.</p></div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -662,7 +685,7 @@ footer a { color: var(--acc); }
       <div class="card us rv"><div class="n">~49–54<small>tok/s decode, short chat</small></div><h3>Mojo expert layer, on llama.cpp's own stream</h3><p>Qwen3.8-Flash-Next (125B MoE + 51B n-gram table, 111 GB at 4-bit) on 2× RTX 3090 + 64 GB RAM. Measured back to back against my pinned llama.cpp stack at 31.9 tok/s. Greedy text byte-identical across paths.</p></div>
       <div class="card rv"><div class="n">38 vs 27<small>tok/s after a 25K prompt</small></div><h3>Long context holds up</h3><p>A 25K-token prompt runs at 181–187 tok/s (pinned stack 163), and decode afterwards stays near 38 tok/s. Short prompts are level with llama.cpp, not ahead.</p></div>
       <div class="card rv"><div class="n">30% → 79%</div><h3>The learning is personal</h3><p>A profile from my chat history: 30% of the experts serve 79% of picks in new conversations. Someone else's profile: 44%. On text unlike my chats, the stack can be slower than stock.</p></div>
-      <div class="card us rv"><span class="k">Now · Day 9 onward</span><h3>The nightly loop runs</h3><p>On my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score. Every candidate so far trades too much quality for its speed, and the gate sits below this test's own noise (flagged). One storyboard frame per night lands <a href="#nightly">above</a>.</p></div>
+      <div class="card us rv"><span class="k">Now · Day 9 onward</span><h3>The nightly loop runs</h3><p>On my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score. Every candidate so far trades too much quality for its speed, and the gate sits below this test's own noise (flagged). Day 10: shrinking cold experts to 3 bits costs more quality than pruning them; the nights since were lost to hard power-offs, and GPU work waits on a power fix. One storyboard frame per night lands <a href="#nightly">above</a>.</p></div>
     </div>
     <div class="card rv" style="margin-top:16px"><span class="k">Prior art</span><h3>Much of this has been done before</h3><p>Expert offloading, profile-driven placement, learned prefetch and router bias toward cached experts all have prior work, listed in <a href="https://github.com/abhisheksreesaila/omxpert-dispatch/blob/main/docs/PRIOR_ART.md">PRIOR_ART.md</a>. Our angle is narrower: a personal, per-task profile plus learned prediction, tested end to end on consumer hardware, and measured honestly, including what failed.</p></div>
   </section>
