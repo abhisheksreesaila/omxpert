@@ -329,6 +329,7 @@ footer a { color: var(--acc); }
     <table class="days-t rv" aria-label="One line per day, newest first">
       <thead><tr><th>Day</th><th>What we tried</th><th>Result</th><th class="ds">Verdict</th></tr></thead>
       <tbody>
+        <tr><td class="dd"><a href="#d11">Day 11</a><small>Nov 25–26</small></td><td class="dw">Speed with 5 alternating runs per arm; quality repeat; the week ends</td><td class="dr">1.6–1.7× stock (39.2 / 37.7 vs 23.1 tok/s)</td><td class="ds"><span class="st kept">kept</span></td></tr>
         <tr><td class="dd"><a href="#d10">Day 10</a><small>Nov 21–24</small></td><td class="dw">Cold experts at 3 bits; speed noise; guess the next layer early</td><td class="dr">3-bit cold KL 0.157, worse than pruning; power cuts</td><td class="ds"><span class="st dropped">dropped</span></td></tr>
         <tr><td class="dd"><a href="#d9">Day 9</a><small>Nov 19–20</small></td><td class="dw">First night: prune, skip, router, lookup vs the gate</td><td class="dr">+57% vs stock; every candidate rejected</td><td class="ds"><span class="st dropped">rejected</span></td></tr>
         <tr><td class="dd"><a href="#d8">Day 8</a><small>Nov 18</small></td><td class="dw">Plan: prune, repair, reward-trained router, lookups, a nightly gate</td><td class="dr">no result yet</td><td class="ds"><span class="st next">next</span></td></tr>
@@ -675,6 +676,28 @@ footer a { color: var(--acc); }
         </div>
       </article>
 
+      <!-- DAY 11 -->
+      <article class="day" id="d11">
+        <div class="dnum"><span class="k">Day</span><b>11</b><small>Nov 25–26<br>by day</small></div>
+        <div class="card dcard rv">
+          <span class="k">📏 The question</span>
+          <h3>Is the speed-up real once the noise is measured?</h3>
+          <p class="tried"><b>Tried.</b> One power setting for the whole block (both GPUs capped at 250 W, CPU boost off). Two copies of the Mojo layer with identical math and stock llama.cpp, five alternating runs each, a fresh server per run, on my FROZEN chats. Then 8,192 greedy tokens against stock, and the champion's quality numbers measured again.</p>
+          <div class="outs">
+            <div class="out ok"><span class="ol">✅ Worked</span><ul>
+              <li><b>The speed-up holds:</b> run medians 39.2 and 37.7 tok/s for the two Mojo copies, 23.1 for stock: +63% to +69%. The widest spread between runs of one arm was 29% (stock), and the Mojo and stock ranges do not overlap. Earlier blocks at other power settings agree (Mojo 38–43, stock 19–24).</li>
+              <li><b>Quality repeats exactly:</b> two runs of the champion gave KL 0.074629 both times, bit-identical to night 1, and the same task score as stock (60 of 62).</li>
+            </ul></div>
+            <div class="out no"><span class="ol">❌ Failed</span><ul>
+              <li><b>Text identity with stock:</b> over 8,192 greedy tokens the Mojo layer differs from stock at the 2nd generated token. Expected at KL 0.075; quality is shown by KL, top-1 and task score, not identical text.</li>
+              <li><b>One pair of runs as a speed test:</b> two identical champion runs landed 9.8% apart (34.2 vs 37.9 tok/s), over the 5% repeat line. On this box speed moves 13–29% between identical runs, so only medians of several alternating runs mean anything.</li>
+              <li><b>The nightly loop:</b> 1 full night in 7, never 3 in a row. Lost to the move, nine hard power-offs (three with the machine idle) and the power hold.</li>
+            </ul></div>
+          </div>
+          <div class="lesson"><span class="k">💡 The lesson</span><p>Measure the noise before you set the gate. A 5% speed gate sits inside 13–29% run-to-run noise, and a KL 0.05 quality gate sits below the unchanged champion's own 0.075, so no candidate could ever pass. The week ends with one solid result: the Mojo expert layer at 1.6–1.7× stock llama.cpp on my own chats.</p></div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -685,7 +708,7 @@ footer a { color: var(--acc); }
       <div class="card us rv"><div class="n">~49–54<small>tok/s decode, short chat</small></div><h3>Mojo expert layer, on llama.cpp's own stream</h3><p>Qwen3.8-Flash-Next (125B MoE + 51B n-gram table, 111 GB at 4-bit) on 2× RTX 3090 + 64 GB RAM. Measured back to back against my pinned llama.cpp stack at 31.9 tok/s. Greedy text byte-identical across paths.</p></div>
       <div class="card rv"><div class="n">38 vs 27<small>tok/s after a 25K prompt</small></div><h3>Long context holds up</h3><p>A 25K-token prompt runs at 181–187 tok/s (pinned stack 163), and decode afterwards stays near 38 tok/s. Short prompts are level with llama.cpp, not ahead.</p></div>
       <div class="card rv"><div class="n">30% → 79%</div><h3>The learning is personal</h3><p>A profile from my chat history: 30% of the experts serve 79% of picks in new conversations. Someone else's profile: 44%. On text unlike my chats, the stack can be slower than stock.</p></div>
-      <div class="card us rv"><span class="k">Now · Day 9 onward</span><h3>The nightly loop runs</h3><p>On my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score. Every candidate so far trades too much quality for its speed, and the gate sits below this test's own noise (flagged). Day 10: shrinking cold experts to 3 bits costs more quality than pruning them; the nights since were lost to hard power-offs, and GPU work waits on a power fix. One storyboard frame per night lands <a href="#nightly">above</a>.</p></div>
+      <div class="card us rv"><span class="k">Now · Day 9 onward</span><h3>The nightly loop runs</h3><p>On my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score. Every candidate so far trades too much quality for its speed, and the gate sits below this test's own noise (flagged). Day 10: shrinking cold experts to 3 bits costs more quality than pruning them. Day 11: with 5 alternating runs per arm the Mojo layer is 1.6–1.7× stock (39.2 / 37.7 vs 23.1 tok/s, ranges disjoint). The week ended with 1 full night of the 3 in a row the loop needed; the gates sit inside the test's own noise, the thing to fix before more nights. One storyboard frame per night lands <a href="#nightly">above</a>.</p></div>
     </div>
     <div class="card rv" style="margin-top:16px"><span class="k">Prior art</span><h3>Much of this has been done before</h3><p>Expert offloading, profile-driven placement, learned prefetch and router bias toward cached experts all have prior work, listed in <a href="https://github.com/abhisheksreesaila/omxpert-dispatch/blob/main/docs/PRIOR_ART.md">PRIOR_ART.md</a>. Our angle is narrower: a personal, per-task profile plus learned prediction, tested end to end on consumer hardware, and measured honestly, including what failed.</p></div>
   </section>

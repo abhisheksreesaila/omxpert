@@ -20,6 +20,7 @@ Key: ✅ worked · ❌ failed · ↩️ retracted · 💡 the lesson · 📄 lab
 
 | Day | What we tried | Result | Verdict |
 |---|---|---|---|
+| Day 11 · Nov 25–26 | Speed with 5 alternating runs per arm; quality repeat; the week ends | 1.6–1.7× stock (39.2 / 37.7 vs 23.1 tok/s) | kept |
 | Day 10 · Nov 21–24 | Cold experts at 3 bits; speed noise; guess the next layer early | 3-bit cold KL 0.157, worse than pruning; power cuts | dropped |
 | Day 9 · Nov 19–20 | First night: prune, skip, router, lookup vs the gate | +57% vs stock; every candidate rejected | rejected |
 | Day 8 · Nov 18 | Plan: prune, repair, reward-trained router, lookups, a nightly gate | no result yet | next |
@@ -304,12 +305,29 @@ Speed pairs were measured the same day against the reference named; references c
 
 ---
 
+## Day 11 · Nov 25–26 (by day, both GPUs capped at 250 W) 📏 Is the speed-up real once the noise is measured?
+
+**Tried.** One power setting for the whole block (both GPUs capped at 250 W, CPU boost off). Two copies of the Mojo layer with identical math and stock llama.cpp, five alternating runs each, a fresh server per run, on my FROZEN chats. Then 8,192 greedy tokens against stock, and the champion's quality numbers measured again.
+
+✅ **Worked**
+- **The speed-up holds:** run medians 39.2 and 37.7 tok/s for the two Mojo copies, 23.1 for stock: +63% to +69%. The widest spread between runs of one arm was 29% (stock), and the Mojo and stock ranges do not overlap. Earlier blocks at other power settings agree (Mojo 38–43, stock 19–24).
+- **Quality repeats exactly:** two runs of the champion gave KL 0.074629 both times, bit-identical to night 1, and the same task score as stock (60 of 62).
+
+❌ **Failed**
+- **Text identity with stock:** over 8,192 greedy tokens the Mojo layer differs from stock at the 2nd generated token. Expected at KL 0.075; quality is shown by KL, top-1 and task score, not identical text.
+- **One pair of runs as a speed test:** two identical champion runs landed 9.8% apart (34.2 vs 37.9 tok/s), over the 5% repeat line. On this box speed moves 13–29% between identical runs, so only medians of several alternating runs mean anything.
+- **The nightly loop:** 1 full night in 7, never 3 in a row. Lost to the move, nine hard power-offs (three with the machine idle) and the power hold.
+
+💡 **The lesson:** Measure the noise before you set the gate. A 5% speed gate sits inside 13–29% run-to-run noise, and a KL 0.05 quality gate sits below the unchanged champion's own 0.075, so no candidate could ever pass. The week ends with one solid result: the Mojo expert layer at 1.6–1.7× stock llama.cpp on my own chats.
+
+---
+
 ## Where it stands
 
 - **Mojo expert layer, on llama.cpp's own stream:** ~49–54 tok/s decode on short chat for Qwen3.8-Flash-Next (125B MoE + 51B n-gram table, 111 GB at 4-bit) on 2× RTX 3090 + 64 GB RAM, measured back to back against my pinned llama.cpp stack at 31.9. Greedy text byte-identical across paths.
 - **Long context holds up:** a 25K-token prompt at 181–187 tok/s (pinned stack 163), decode afterwards near 38 tok/s (27). Short prompts are level with llama.cpp, not ahead.
 - **The learning is personal:** 30% of experts serve 79% of picks in new conversations from my profile; someone else's profile serves 44%. On text unlike my chats, the stack can be slower than stock.
-- **The nightly loop runs (Day 9):** on my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score; every candidate so far trades too much quality for its speed, and the gate itself sits below this test's noise (flagged). Day 10: shrinking cold experts to 3 bits costs more quality than pruning them; nights since then lost to hard power-offs, GPU work on hold.
+- **The nightly loop runs (Day 9):** on my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score; every candidate so far trades too much quality for its speed, and the gate itself sits below this test's noise (flagged). Day 10: shrinking cold experts to 3 bits costs more quality than pruning them. Day 11: with 5 alternating runs per arm the Mojo layer is 1.6–1.7× stock (39.2 / 37.7 vs 23.1 tok/s, ranges disjoint). The week ended with 1 full night of the 3 in a row the loop needed; the gates sit inside the test's own noise, which is the thing to fix before more nights.
 - **Prior art.** Expert offloading, profile-driven placement, learned prefetch, router tuning for locality and expert pruning all have prior work, listed in [PRIOR_ART.md](PRIOR_ART.md). The angle here is narrower: one person's profile and one person's nightly tuning, tested end to end on consumer hardware, including what failed.
 
 ## Credits
