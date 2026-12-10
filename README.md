@@ -18,6 +18,17 @@
 
 [All days →](docs/JOURNEY.md)
 
+## Side branch: personal models (Dec 8–9)
+
+Could a home assistant give each person their own small model (a LoRA) from a description and a few examples, in about a second? Four rounds so far ([page](https://abhisheksreesaila.github.io/omxpert-dispatch/personal-models.html) · [lab notes](docs/logs/personal-models/)).
+
+| Round | What we tried | Result | Verdict |
+|---|---|---|---|
+| 1 | Can Theta read what a LoRA does? (5 very different tasks) | Theta 97.5%, plain weight stats 100% | too easy |
+| 2 | Same with 4 near-identical tasks; blend two skills in Theta's space | Theta 87.5% vs stats 95.8%; blends 0/3 | failed |
+| 3 | A LoRA from a description only (6 unseen tasks) | Theta 46.0% · prompt 54.1% · direct weights 63.9% | Theta failed |
+| 4 | A LoRA from a description + 8 examples (27 unseen tasks, 16 personal) | 88.9% vs 82.2% for the same examples in the prompt, 0.94 s | promising |
+
 ## Biggest gains so far
 
 - **79% vs 44%:** a profile from my own chats; its top 30% of experts serve 79% of picks in new conversations, someone else's profile 44% (Day 6).

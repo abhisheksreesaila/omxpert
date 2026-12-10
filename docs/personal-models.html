@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personal models · omxpert side branch · omxlabs research</title>
+<meta name="description" content="A side branch of omxpert: can a home assistant give each person their own small model (a LoRA) from a description and a few examples, in about a second? Four rounds of experiments so far: what worked, what failed.">
+<style>
+@font-face { font-family: "Geist"; src: url(fonts/geist-variable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url(fonts/geist-mono-variable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --bg: #000; --t1: #0e0e10; --t2: #161618; --line: #222225; --ink: #f5f5f7; --ink2: #a1a1a6; --ink3: #8a8a90; --dim: #6e6e73;
+  --acc: #f5c451; --on-acc: #2a1f00; --good: #7ee2a8; --bad: #ff7a85; --warm: #ffad66;
+  --sans: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+html { scroll-behavior: smooth; }
+body { font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 8px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+section { padding: 96px 0 0; scroll-margin-top: 70px; }
+.eyebrow { font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+h1 { font: 800 clamp(42px, 6.6vw, 88px)/.96 var(--sans); letter-spacing: -.05em; margin: 16px 0 0; }
+.two { color: var(--dim); } .acc { color: var(--acc); }
+h2 { font: 750 clamp(28px, 3.4vw, 42px)/1.06 var(--sans); letter-spacing: -.04em; margin: 12px 0 0; max-width: 24ch; }
+.sub { font: 500 clamp(17px, 1.6vw, 20px)/1.45 var(--sans); color: var(--ink2); max-width: 700px; margin: 18px 0 0; }
+.sub b { color: var(--ink); font-weight: 600; }
+p.body { color: var(--ink2); max-width: 720px; margin: 16px 0 0; }
+p.body b { color: var(--ink); font-weight: 600; }
+.cap { font: 12.5px var(--mono); color: var(--ink3); margin-top: 14px; }
+code { font: 13.5px var(--mono); color: var(--ink); background: var(--t2); padding: 1px 5px; border-radius: 5px; }
+.rtag { font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); padding: 4px 8px 3px; border-radius: 999px; }
+.top { position: sticky; top: 0; z-index: 60; display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 24px; background: #000; border-bottom: 1px solid #161618; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 16px var(--sans); letter-spacing: -.02em; text-decoration: none; min-height: 44px; }
+.mark { width: 28px; height: 28px; border-radius: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5px; padding: 6px; background: color-mix(in srgb, var(--acc) 10%, transparent); }
+.mark i { border-radius: 1.5px; background: #3a3a3e; } .mark i.on { background: var(--acc); }
+.toplinks { display: flex; gap: 18px; font: 500 14px var(--sans); color: var(--ink2); }
+.toplinks a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; } .toplinks a:hover { color: var(--ink); }
+.card { background: var(--t1); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--line); padding: 24px 26px; }
+.card h3 { font: 700 18px/1.25 var(--sans); letter-spacing: -.02em; margin: 0; }
+.card p { color: var(--ink2); font-size: 15px; margin: 8px 0 0; }
+.k { font: 600 11.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--acc); margin-bottom: 10px; display: block; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+.tw { margin-top: 28px; overflow-x: auto; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); background: var(--t1); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font: 600 11.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); padding: 14px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 13px 16px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td b { color: var(--ink); font-weight: 600; }
+td.num { font-family: var(--mono); font-size: 14px; white-space: nowrap; color: var(--ink); }
+tr.win td { background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.v { font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px 3px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+.v.ok { color: var(--good); background: color-mix(in srgb, var(--good) 13%, transparent); }
+.v.no { color: var(--bad); background: color-mix(in srgb, var(--bad) 13%, transparent); }
+.v.mid { color: var(--warm); background: color-mix(in srgb, var(--warm) 13%, transparent); }
+.demo { font: 14px/1.6 var(--mono); background: var(--t2); border-radius: 14px; padding: 16px 18px; margin-top: 12px; color: var(--ink); white-space: pre-wrap; overflow-x: auto; }
+.demo .c { color: var(--ink3); }
+ul.plain { margin: 10px 0 0; padding-left: 18px; color: var(--ink2); font-size: 15px; } ul.plain li { margin: 6px 0; }
+footer { padding: 96px 0 56px; color: var(--ink3); font: 13px/1.7 var(--mono); }
+footer a { color: var(--ink2); }
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; } .top { padding: 0 16px; } .toplinks { gap: 12px; font-size: 13px; }
+  .grid2, .grid3 { grid-template-columns: 1fr; } section { padding-top: 72px; }
+  th, td { padding: 11px 12px; } table { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="omxpert dispatch, cover page"><span class="mark" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></span><span>omxpert</span><span class="rtag">Side branch</span></a>
+  <nav class="toplinks" aria-label="Sections"><a href="#rounds">Rounds</a><a href="#round4">Round 4</a><a href="#home">At home</a></nav>
+</header>
+
+<main class="wrap">
+  <section class="hero" style="padding-top:80px">
+    <div class="eyebrow">Side branch · Dec 8–9, 2026 · an open experiment</div>
+    <h1>Personal models,<br><span class="two">made in a</span> <span class="acc">second?</span></h1>
+    <p class="sub">The main omxpert question is <b>which experts does my work use?</b> This branch asks the next one: <b>could a home assistant give each person in the house their own small model</b>, built from a short description and a handful of their own examples, without a training run? Four rounds so far. Here is what we've seen.</p>
+  </section>
+
+  <section id="lora">
+    <div class="eyebrow">The pieces</div>
+    <h2>A LoRA is a small add-on that teaches a model one habit.</h2>
+    <div class="grid3">
+      <div class="card"><span class="k">LoRA</span><p>The big model stays frozen. A LoRA is a tiny set of extra weights (here well under 1% of the model's size) that nudges it toward one job: <b>your</b> shopping list format, <b>your</b> to-do style. Normally you train one per job, which takes minutes to hours.</p></div>
+      <div class="card"><span class="k">The wish</span><p>Skip the training. Describe the job, show a few examples, and get a working LoRA back almost instantly, for hundreds of people and jobs at once.</p></div>
+      <div class="card"><span class="k">The test</span><p>Every round scores a made LoRA against a properly trained one on tasks it has never seen. 100% means "as good as training". The opponent that matters: just putting the same description and examples in the prompt.</p></div>
+    </div>
+  </section>
+
+  <section id="rounds">
+    <div class="eyebrow">Four rounds</div>
+    <h2>What we tried, one line per round.</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Round</th><th>Question</th><th>Result</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Can <b>Theta</b> (a model trained to read neural-net weights) tell what a LoRA does? 118 LoRAs, 5 very different tasks.</td><td>Theta 97.5% (cross-validated 94.9%). Plain weight statistics: <b>100%</b>.</td><td><span class="v mid">Too easy</span></td></tr>
+        <tr><td class="num">2a</td><td>Same question, harder: 4 near-identical list tasks (shopping, to-do, packing, ingredients).</td><td>Theta 87.5% · random Theta 47.9% · plain statistics <b>95.8%</b></td><td><span class="v no">Failed</span></td></tr>
+        <tr><td class="num">2b</td><td>Blend two skills into one LoRA inside Theta's space.</td><td>Won <b>0 of 3</b> skill pairs.</td><td><span class="v no">Failed</span></td></tr>
+        <tr><td class="num">3</td><td>Make a LoRA from a <b>description only</b>. 38 tasks, 6 never seen.</td><td>Through Theta 46.0% (10.5 s) · description in the prompt 54.1% · writing the weights directly <b>63.9% (0.02 s)</b></td><td><span class="v no">Theta failed</span></td></tr>
+        <tr class="win"><td class="num">4</td><td>Make a LoRA from a <b>description + 8 of the person's examples</b>. 224 tasks (104 personal), 27 never seen.</td><td><b>88.9%</b> vs 82.2% for the same examples in the prompt · <b>0.94 s</b> per LoRA</td><td><span class="v ok">Promising</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Score = share of a trained LoRA's gain over the base model, on tasks held out from everything. Base model: Qwen2.5-0.5B-Instruct. Colab L4/T4 GPUs, 52 compute units in total.</p>
+  </section>
+
+  <section id="round4">
+    <div class="eyebrow">Round 4, closer</div>
+    <h2>Personal tasks are where it pulled ahead of prompting.</h2>
+    <p class="body">We simulated 8 kinds of people who want the <b>same job done differently</b>: their own store aisle names, their own JSON keys, their own to-do style and tone. The list of 27 test tasks was locked (and fingerprinted) before anything was trained, and we allowed ourselves 3 looks at it. It passed on the first.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Method</th><th>All 27</th><th>Personal (16)</th><th>Never-seen words (12)</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr class="win"><td><b>Made LoRA</b> (learned start + 12 quick steps on the 8 examples)</td><td class="num">88.9%</td><td class="num">87.8%</td><td class="num">86.9%</td><td class="num">0.94 s</td></tr>
+        <tr><td>Same 8 examples in the prompt</td><td class="num">82.2%</td><td class="num">78.8%</td><td class="num">80.1%</td><td class="num">—</td></tr>
+        <tr><td>Plain 12 quick steps, no learned start</td><td class="num">82.7%</td><td class="num">82.1%</td><td class="num">80.6%</td><td class="num">~0.9 s</td></tr>
+        <tr><td>Description in the prompt only</td><td class="num">45.4%</td><td class="num">34.4%</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td>Round 3's direct weight writer</td><td class="num">28.9%</td><td class="num">9.6%</td><td class="num">0.3%</td><td class="num">0.02 s</td></tr>
+        <tr><td>Generators with no quick steps at all (5 kinds)</td><td class="num">3–5%</td><td class="num">0–2%</td><td class="num">~0%</td><td class="num">&lt;0.3 s</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Made LoRA: mean of 3 independent training seeds (±1.8). "Never-seen words": tasks whose categories or JSON keys appear in no training task.</p>
+    <div class="grid2">
+      <div class="card"><span class="k">Same note, two people</span><p>Each LoRA made in about a second from 4 examples:</p>
+<div class="demo"><span class="c">Note: We need broccoli, whole milk, and lentils for tonight.</span>
+<span class="c">alice →</span> A1::GreenRoom * broccoli
+        A2::ColdCase * whole milk
+        A3::DryShelf * lentils
+<span class="c">bob   →</span> {"veg": ["broccoli"], "dairy": ["whole milk"], "pantry": ["lentils"]}</div></div>
+      <div class="card"><span class="k">Hundreds at once</span><p>100 different LoRAs made in <b>94 s</b>, then served together in <b>one batch</b>. Each request used its own person's LoRA. Score 71.5 vs 5.1 for the bare model.</p><p>The cost: that batch ran at 641 tokens/s against 1,907 for the bare model. A proper multi-LoRA server should close much of that gap; we haven't measured it.</p></div>
+    </div>
+  </section>
+
+  <section id="ledger">
+    <div class="eyebrow">The ledger</div>
+    <h2>What worked, what didn't, and what we're unsure of.</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Idea</th><th>What happened</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Theta rebuilds a LoRA from its compressed form</td><td>Keeps 99.8% of the LoRA's skill</td><td><span class="v ok">Worked</span></td></tr>
+        <tr><td>Theta reads a LoRA's job better than plain statistics</td><td>87.5% vs 95.8%</td><td><span class="v no">Failed</span></td></tr>
+        <tr><td>Blending skills in Theta's space</td><td>0 of 3 pairs</td><td><span class="v no">Failed</span></td></tr>
+        <tr><td>Making LoRAs inside Theta's space</td><td>46% and 10.5 s, below both the prompt and a direct writer</td><td><span class="v no">Failed</span></td></tr>
+        <tr><td>Writing LoRA weights directly from a description</td><td>63.9% in 0.02 s on similar tasks; 0% on new words or formats</td><td><span class="v mid">Partly</span></td></tr>
+        <tr><td>Learned start + a few quick steps on the person's examples</td><td>Beats the prompt by 6.7 points (9 on personal tasks) in under a second</td><td><span class="v ok">Promising</span></td></tr>
+        <tr><td>Rules written only in the description ("12 words max", rare category names)</td><td>Lost to the prompt on 4 of 27 tasks: the LoRA never sees the description at answer time</td><td><span class="v no">Gap</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2">
+      <div class="card"><span class="k">Why we're cautious</span><ul class="plain">
+        <li>A tiny 0.5B base. Prompting usually gets stronger on bigger models, so the lead may shrink.</li>
+        <li>The "people" are simulated by another open model, not real households.</li>
+        <li>It is not training-free: 12 very fast steps on the person's examples. "Instant" holds, "no training" doesn't.</li>
+        <li>27 test tasks, Colab GPUs only, one base model.</li>
+      </ul></div>
+      <div class="card"><span class="k">Next question</span><p>Does it hold on a 1.5B base, with only 2–4 examples, on messier real-life notes, served through a proper multi-LoRA server? If it still beats prompting there, it becomes worth building into something.</p></div>
+    </div>
+  </section>
+
+  <section id="home">
+    <div class="eyebrow">Where it might fit</div>
+    <h2>A shared home device, with a model per person?</h2>
+    <p class="body">A kitchen tablet hears from everyone in the house, and everyone wants things their own way. If our omxome assistant knows who is asking, could each person get their own LoRA, swapped in per request?</p>
+    <div class="tw"><table>
+      <thead><tr><th>Step</th><th>What would happen</th><th>Open question</th></tr></thead>
+      <tbody>
+        <tr><td class="num">Day</td><td>Keep the answers each person accepted or corrected as their examples.</td><td>How much signal is in a day? Corrections are rare.</td></tr>
+        <tr><td class="num">Night</td><td>Remake each person's LoRA from their newest examples. About 1 s each, so a house of 5 takes seconds and 100 profiles under 2 minutes.</td><td>Would longer nightly training do better than the 1-second version?</td></tr>
+        <tr><td class="num">Gate</td><td>Swap the new LoRA in only if it beats yesterday's on that person's held-back examples, the same nightly gate omxpert uses for experts.</td><td>How do we stop it learning a mistake?</td></tr>
+      </tbody>
+    </table></div>
+    <p class="body">Is this how "specialised models" get made? <b>Partly.</b> Specialised models (for code, medicine, a company's documents) usually come from training a LoRA or the whole model on lots of data, for hours. This is closer to <b>personalisation</b>: a model that has learned how to make LoRAs quickly, from very little data, many times over. It is the same tool, used per person instead of per field.</p>
+  </section>
+
+  <section id="giants">
+    <div class="eyebrow">Borrowed from</div>
+    <h2>Standing on others' work.</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Work</th><th>What we took</th></tr></thead>
+      <tbody>
+        <tr><td><b>Theta</b>, Weight Space Labs (MIT)</td><td>The weight-reading model tested in rounds 1–3</td></tr>
+        <tr><td><b>Text-to-LoRA</b>, Sakana AI (ICML 2025)</td><td>A small network that writes LoRAs from a description; its finding that training it on task outputs beats copying checkpoints</td></tr>
+        <tr><td><b>Drag-and-Drop LLMs</b> (NeurIPS 2025)</td><td>Conditioning on a few example prompts, not just a description</td></tr>
+        <tr><td><b>MAML</b>, Finn et al. (2017)</td><td>Learning a starting point that adapts in a few steps: the piece that made round 4 work</td></tr>
+      </tbody>
+    </table></div>
+    <p class="body">Early, one setup, simulated people. If you've tried something like this, or see a hole in it, <a href="https://github.com/abhisheksreesaila/omxpert-dispatch/issues">open an issue</a>. We'd like to hear it.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <a href="index.html">omxpert cover page</a> · <a href="journey.html">The main journey</a> · <a href="https://github.com/abhisheksreesaila/omxpert-dispatch/tree/main/docs/logs/personal-models">Lab notes for this branch</a><br>
+  omxpert dispatch · an omxlabs research project · MIT
+</footer>
+</body>
+</html>
