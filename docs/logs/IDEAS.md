@@ -189,7 +189,7 @@ Can a home assistant give each person their own small model (a LoRA) from a desc
 5 very different tasks: Theta 97.5% (cross-validated 94.9%), but plain weight statistics 100% (too easy). 4 near-identical list tasks: Theta 87.5%, random Theta 47.9%, plain statistics 95.8%.
 
 ### 51. Blend two skills in Theta's space: TESTED, failed
-0 of 3 skill pairs beat a plain weight average.
+Won 0 of 3 skill pairs against plain weight merging (beyond seed spread).
 
 ### 52. A LoRA from a description only: TESTED, Theta failed, direct weights partly worked
 6 unseen tasks: through Theta 46.0% (10.5 s), description in the prompt 54.1%, writing the weights directly 63.9% (0.02 s). Both weight methods scored 0% on tasks needing words or formats never seen in training. Theta rebuilds a single LoRA at 99.8%, so its weakness is in making new ones, not in rebuilding.
