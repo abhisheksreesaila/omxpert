@@ -181,3 +181,21 @@ Keep a swap only if KL to the full model drops on a train slice. OLMoE 8/64: nex
 
 ### 49. Next: bundles on the 120B
 Needs (a) a llama.cpp hook to add the adapter's residual after each MoE block, (b) a training machine that can run gpt-oss-120b forward/backward (or distil on gpt-oss-20b first), (c) swap search scored on cached teacher logits so each candidate costs one forward pass.
+
+## Side branch: personal models (2026-12-08 to 12-09)
+Can a home assistant give each person their own small model (a LoRA) from a description and a few examples, in about a second? Base model Qwen2.5-0.5B-Instruct, Colab L4/T4, ~52 compute units. Score = share of a trained LoRA's gain, on tasks held out from everything. Full page: [personal-models.html](../personal-models.html) · lab notes: [personal-models/](personal-models/).
+
+### 50. Theta reads what a LoRA does: TESTED, inconclusive then failed
+5 very different tasks: Theta 97.5% (cross-validated 94.9%), but plain weight statistics 100% (too easy). 4 near-identical list tasks: Theta 87.5%, random Theta 47.9%, plain statistics 95.8%.
+
+### 51. Blend two skills in Theta's space: TESTED, failed
+0 of 3 skill pairs beat a plain weight average.
+
+### 52. A LoRA from a description only: TESTED, Theta failed, direct weights partly worked
+6 unseen tasks: through Theta 46.0% (10.5 s), description in the prompt 54.1%, writing the weights directly 63.9% (0.02 s). Both weight methods scored 0% on tasks needing words or formats never seen in training. Theta rebuilds a single LoRA at 99.8%, so its weakness is in making new ones, not in rebuilding.
+
+### 53. A LoRA from a description + 8 of the person's examples: TESTED, promising
+224 tasks (104 personal), 27 unseen. A learned starting point plus 12 quick steps on the examples: 88.9% vs 82.2% for the same examples in the prompt (personal 87.8% vs 78.8%), 0.94 s per LoRA. Plain 12 steps without the learned start: 82.7%. Generators with no quick steps: 3–5%. 100 LoRAs made in 94 s and served in one batch (641 vs 1,907 tok/s for the bare model). Caveats: tiny base, simulated people, lost to the prompt on 4 tasks where rules sat only in the description.
+
+### 54. Next: stress test, then nightly per-person LoRAs at home: QUEUED
+1.5B base, 2–4 examples, messier notes, a proper multi-LoRA server. If it still beats prompting: remake each household member's LoRA every night (~1 s each), swapped in only if it passes a held-back gate.
