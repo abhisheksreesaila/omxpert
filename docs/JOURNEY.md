@@ -1,4 +1,4 @@
-# omxpert dispatch: the research journey, day by day
+# omxpert: the research journey, day by day
 
 > **An omxlabs research project.** The same page on the site: [journey.html](https://abhisheksreesaila.github.io/omxpert-dispatch/journey.html). Cover page: [index.html](https://abhisheksreesaila.github.io/omxpert-dispatch/).
 

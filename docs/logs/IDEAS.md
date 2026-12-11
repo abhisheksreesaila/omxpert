@@ -1,4 +1,4 @@
-# Expert Dispatch: idea log
+# omxpert: idea log
 
 Every idea tried or queued, with status and the number that decided it. Newest at the bottom of each section.
 Status: TESTED (with result), RUNNING, QUEUED, PARKED (why).

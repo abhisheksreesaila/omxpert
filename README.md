@@ -1,4 +1,4 @@
-# omxpert dispatch
+# omxpert
 
 > **An omxlabs research project.** An open experiment, not a product.
 

@@ -1,4 +1,4 @@
-# Expert Dispatch: prior art (checked 2026-11-04)
+# omxpert: prior art (checked 2026-11-04)
 
 Pieces under test: **(a)** a per-user offline routing profile that drives VRAM/RAM/SSD placement, **(b)** a learned predictor that prefetches upcoming experts, **(c)** overnight self-tuning: re-profile, re-place, bias or fine-tune the router toward resident experts.
 Numbers are the authors' own claims. Rows marked * use figures from memory or secondary sources that I did not re-check.

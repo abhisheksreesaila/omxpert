@@ -1,4 +1,4 @@
-# Expert Dispatch: vision (owner's words, condensed, 2026-11-04)
+# omxpert: vision (owner's words, condensed, 2026-11-04)
 
 **Core idea: a learnable expert cache.** Which experts sit in VRAM, and how the router leans toward them, are trainable parameters: a small neural network inside the neural network. They are trained on the owner's own tasks, so the model uses only the experts it needs for ~80–90% of the work, with the rest kept as backup in RAM, SSD or another machine. Caches follow fixed rules; this one learns.
 

@@ -1,4 +1,4 @@
-# omxpert dispatch: lab detail (earlier write-ups)
+# omxpert: lab detail (earlier write-ups)
 
 > Moved here from the README on 18 Nov 2026 so the README stays short. Numbers and caveats unchanged.
 
