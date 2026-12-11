@@ -1,6 +1,6 @@
 # omxpert: the research journey, day by day
 
-> **An omxlabs research project.** The same page on the site: [journey.html](https://abhisheksreesaila.github.io/omxpert-dispatch/journey.html). Cover page: [index.html](https://abhisheksreesaila.github.io/omxpert-dispatch/).
+> **An omxlabs research project.** The same page on the site: [journey.html](https://abhisheksreesaila.github.io/omxpert/journey.html). Cover page: [index.html](https://abhisheksreesaila.github.io/omxpert/).
 
 ## The idea
 
@@ -36,7 +36,7 @@ Key: ✅ worked · ❌ failed · ↩️ retracted · 💡 the lesson · 📄 lab
 
 ## The storyboard, in one table
 
-The [site version](https://abhisheksreesaila.github.io/omxpert-dispatch/journey.html#story) draws each scene with where the experts lived that day.
+The [site version](https://abhisheksreesaila.github.io/omxpert/journey.html#story) draws each scene with where the experts lived that day.
 
 | Scene | Question | Before → after | The twist |
 |---|---|---|---|
@@ -185,7 +185,7 @@ Speed pairs were measured the same day against the reference named; references c
 
 💡 **The lesson:** separate runs lie: the same stock setup measured 11 tok/s at 16:06 and 23 at 18:34. Use one warmed server, switch tricks per request, alternate the order. And on this box the bottleneck is the CPU's expert math (32 of 49 ms per token), not the disk.
 
-📄 [report_night5.md](logs/report_night5.md) · [journal_night5.md](logs/journal_night5.md) · [decisions_night5.md](logs/decisions_night5.md) · [GOAL_NIGHT5.md](logs/GOAL_NIGHT5.md) · [before and after, visually](https://abhisheksreesaila.github.io/omxpert-dispatch/night5_before_after.html)
+📄 [report_night5.md](logs/report_night5.md) · [journal_night5.md](logs/journal_night5.md) · [decisions_night5.md](logs/decisions_night5.md) · [GOAL_NIGHT5.md](logs/GOAL_NIGHT5.md) · [before and after, visually](https://abhisheksreesaila.github.io/omxpert/night5_before_after.html)
 
 ---
 

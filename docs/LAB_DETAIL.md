@@ -106,7 +106,7 @@ On Qwen3.6-35B-A3B (256 experts per layer), a profile built from your own coding
 | [`scripts/`](../scripts/) | Profiling, simulators, benchmarks (`mac_*.sh` are the Mac runs) |
 | [`mojo/cachesim.mojo`](../mojo/cachesim.mojo) | Cache replay simulator |
 | [`results/`](../results/) | Metrics, plots, profiles (`pin_*.bin`), Mac logs |
-| [`docs/index.html`](index.html) | The cover page: https://abhisheksreesaila.github.io/omxpert-dispatch/ |
+| [`docs/index.html`](index.html) | The cover page: https://abhisheksreesaila.github.io/omxpert/ |
 | [`docs/vision.md`](vision.md) | The original idea |
 | [`docs/PRIOR_ART.md`](PRIOR_ART.md) | Related work (ProMoE, MoE-Infinity, Cache-Prior, ReMoE, DoMoE, llama.cpp `--moe-cache-mib`, ...) |
 | [`docs/logs/`](logs/) | Night-by-night lab notes, the Mac log, and the idea log (`IDEAS.md`, 40+ ideas) |

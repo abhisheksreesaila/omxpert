@@ -12,5 +12,5 @@ except Exception: sys.exit(1)
 sys.exit(0 if a["coding_steer_adapter"] < 6.634 else 1)
 PY
 [ -f results/mac/night3.log ] && grep -q "night3 done" results/mac/night3.log; ok "3 mac sweep collected" $?
-curl -s https://abhisheksreesaila.github.io/omxpert-dispatch/ | grep -q "Learned by search"; ok "4 site updated and live" $?
+curl -s https://abhisheksreesaila.github.io/omxpert/ | grep -q "Learned by search"; ok "4 site updated and live" $?
 [ -s docs/report_night3.md ]; ok "5 morning report" $?

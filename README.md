@@ -20,7 +20,7 @@
 
 ## Side branch: personal models (Dec 8–9)
 
-Could a home assistant give each person their own small model (a LoRA) from a description and a few examples, in about a second? Four rounds so far ([page](https://abhisheksreesaila.github.io/omxpert-dispatch/personal-models.html) · [lab notes](docs/logs/personal-models/)).
+Could a home assistant give each person their own small model (a LoRA) from a description and a few examples, in about a second? Four rounds so far ([page](https://abhisheksreesaila.github.io/omxpert/personal-models.html) · [lab notes](docs/logs/personal-models/)).
 
 | Round | What we tried | Result | Verdict |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Each number compares against its own reference on the same day.
 
 ## Learn more
 
-[Cover page](https://abhisheksreesaila.github.io/omxpert-dispatch/) · [Storyboard](https://abhisheksreesaila.github.io/omxpert-dispatch/journey.html#story) · [Day-by-day journey](docs/JOURNEY.md) · [Mojo explainer](https://abhisheksreesaila.github.io/omxpert-mojo/) · [Lab detail and how to reproduce](docs/LAB_DETAIL.md) · [Prior art](docs/PRIOR_ART.md) · [Open an issue](https://github.com/abhisheksreesaila/omxpert-dispatch/issues)
+[Cover page](https://abhisheksreesaila.github.io/omxpert/) · [Storyboard](https://abhisheksreesaila.github.io/omxpert/journey.html#story) · [Day-by-day journey](docs/JOURNEY.md) · [Mojo explainer](https://abhisheksreesaila.github.io/omxpert-mojo/) · [Lab detail and how to reproduce](docs/LAB_DETAIL.md) · [Prior art](docs/PRIOR_ART.md) · [Open an issue](https://github.com/abhisheksreesaila/omxpert/issues)
 
 Run it with your own history: `omxpert/profile.sh`, then `STACK=pinned omxpert/run.sh`. Details in [LAB_DETAIL.md](docs/LAB_DETAIL.md).
 
