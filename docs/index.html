@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>omxpert · can a 125B MoE run well on a desktop?</title>
+<title>omxpert · Can my chats predict what belongs on my GPU?</title>
 <meta name="description" content="An open experiment: can Qwen3.8-Flash-Next (125B MoE) run well for local AI on 2× RTX 3090 + 64 GB RAM by keeping the experts my own work uses? One line per day, the biggest gains, and links to the full journey.">
 <style>
 @font-face { font-family: "Geist"; src: url(fonts/geist-variable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -59,7 +59,7 @@ footer a { color: var(--acc); }
 .st { display: inline-block; font: 600 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px 2px; border-radius: 6px; }
 .st.kept { color: var(--on-acc); background: var(--acc); } .st.dropped { color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
 .st.retracted { color: var(--warm); box-shadow: inset 0 0 0 1px var(--warm); } .st.next { color: var(--ink2); box-shadow: inset 0 0 0 1px #4a4a50; }
-@media (max-width: 640px) {
+@media (max-width: 780px) {
   .days-t thead { display: none; }
   .days-t, .days-t tbody, .days-t tr, .days-t td { display: block; width: auto; }
   .days-t tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -147,8 +147,23 @@ html.lock, html.lock body { overflow: hidden; }
 .rail{height:10px;background:var(--line);margin:6px 0 12px;border-radius:3px}.rail i{display:block;height:100%;border-radius:3px;background:var(--acc)}.speed:first-of-type+.rail i{background:var(--ram)}
 #mission a,#now a{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}.trial[hidden]{display:none}
 @media(max-width:600px){.runswitch button{font-size:12px;padding:9px}.runswitch{gap:5px}}
-</style></head>
-<body>
+</style><link rel="stylesheet" href="projects.css">
+<script defer src="projects.js"></script>
+<style>
+#mission { padding-top: clamp(44px,6vw,86px); }
+#mission h1 { font-weight: 740; line-height: 1.06; }
+#mission .sub { max-width: 65ch; font-weight: 400; line-height: 1.6; margin-top: 22px; }
+.run-card { max-width: none; margin-top: 34px; }
+.run-card .speed { font-size: 16px; margin-top: 18px; }
+.run-card .trial p { max-width: 68ch; }
+#mission .trial a { display: inline-block; padding-block: 6px; }
+.project-fold { margin-block: 52px 24px; }
+.project-fold > summary { padding-inline: 0; }
+@media(max-width: 480px) { .nav a[href="#mission"] { display: none; } }
+@media(max-width: 360px) { .nav a[href="journey.html#story"] { display: none; } }
+</style>
+</head>
+<body data-project="omxpert">
 <header class="top">
   <a class="brand" href="#top"><span>omxpert</span> <span class="rtag">Research</span></a>
   <nav class="nav" aria-label="Sections"><a href="#mission">Mission</a><a href="#tried">Days</a><a href="journey.html#story">Story</a><a class="cta" href="https://github.com/abhisheksreesaila/omxpert">GitHub</a></nav>
@@ -156,9 +171,9 @@ html.lock, html.lock body { overflow: hidden; }
 
 <main id="top" class="wrap">
   <section id="mission">
-    <div class="eyebrow"><span class="rtag">omxlabs research</span>&nbsp; an open experiment · 2026</div>
+    <div class="eyebrow">omxlabs research · November 2026</div>
     <h1>Can my chats predict what belongs <span class="acc">on my GPU?</span></h1>
-    <p class="sub">A 125B mixture-of-experts model uses a few groups of weights for each token. I kept the experts my chats used most on two RTX 3090s and ran the rest on the CPU. Here’s how that changed the wait for an answer.</p>
+    <p class="sub">The model was too large for my two desktop GPUs. I used past conversations to choose which experts to keep there. The CPU handled the rest.</p>
     <div id="runs" class="card run-card">
       <div class="runswitch" role="group" aria-label="Choose a benchmark">
         <button aria-pressed="true">Nov 25–26 · Stock</button>
@@ -166,8 +181,8 @@ html.lock, html.lock body { overflow: hidden; }
       </div>
       <div aria-live="polite">
         <div class="trial">
-          <h2>Five alternating runs per configuration</h2>
-          <p>Median decode speed in tokens per second · fixed chats · 250 W per GPU · CPU boost off</p>
+          <h2>How fast did it write?</h2>
+          <p>Median tokens per second · five alternating runs per setup · fixed chats · 250 W per GPU · CPU boost off</p>
           <div class="speed">Stock llama.cpp <b>23.1</b></div><div class="rail"><i style="width:38.5%"></i></div>
           <div class="speed">Mojo expert layer A <b>39.2</b></div><div class="rail"><i style="width:65.33%"></i></div>
           <div class="speed">Mojo expert layer B <b>37.7</b></div><div class="rail"><i style="width:62.83%"></i></div>
@@ -184,7 +199,7 @@ html.lock, html.lock body { overflow: hidden; }
           <a href="https://github.com/abhisheksreesaila/omxpert-mojo#what-has-worked-so-far">Inspect Day 7 runs ↗</a>
         </div>
       </div>
-      <p class="hardware">Qwen3.8-Flash-Next · 48 GB VRAM + 64 GB RAM · One machine, one user’s chats</p>
+      <p class="hardware">Qwen3.8-Flash-Next · 125B MoE · 2 × RTX 3090 · 48 GB VRAM + 64 GB RAM · One machine, one user’s chats</p>
     </div>
     <p class="sub"><b>Was it the person or the topic?</b> The most active 30% of experts in my profile covered 79% of picks in new chats. Another person’s coding profile covered 44%. Both variables changed. Next I’d compare different people on the same task, then one person across tasks.</p>
     <p class="sub"><a href="https://abhisheksreesaila.github.io/omxpert-mojo/">See how a token travels ↗</a> · <a href="https://github.com/abhisheksreesaila/omxpert/blob/main/docs/JOURNEY.md">Open the research log ↗</a></p>
@@ -192,7 +207,7 @@ html.lock, html.lock body { overflow: hidden; }
 
   <section id="tried">
     <div class="eyebrow rv">What we tried</div>
-    <h2 class="rv">One line per day, <span class="two">newest first.</span></h2>
+    <h2 class="rv">The experiment log</h2>
     <table class="days-t rv">
       <thead><tr><th>Day</th><th>What we tried</th><th>Result</th><th class="ds">Verdict</th></tr></thead>
       <tbody>
@@ -230,7 +245,8 @@ html.lock, html.lock body { overflow: hidden; }
       <a class="more" href="https://github.com/abhisheksreesaila/omxpert/issues">Contribute or open an issue</a>
     </div>
   </section>
-  <section id="giants">
+  <details class="project-fold"><summary>Prior work and acknowledgements</summary>
+<section id="giants">
     <div class="eyebrow rv">Standing on the shoulders of giants</div>
     <h2 class="rv">What we borrowed, <span class="two">and from whom.</span></h2>
     <ul class="giants rv">
@@ -247,6 +263,7 @@ html.lock, html.lock body { overflow: hidden; }
       <li><a class="gw" href="https://github.com/abhisheksreesaila/omxpert/blob/main/docs/PRIOR_ART.md">The prior-art list</a><span>Expert offloading and placement before us: ProMoE, MoE-Infinity, PowerInfer, KTransformers, Cache-Prior, DoMoE and more.</span></li>
     </ul>
   </section>
+</details>
 </main>
 
 <footer class="wrap">
