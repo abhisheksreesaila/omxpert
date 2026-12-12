@@ -8,13 +8,15 @@
 
 ## What we tried (latest five days)
 
+[Switch between both benchmark protocols](https://abhisheksreesaila.github.io/omxpert/#runs). One machine, one person’s chats. The Day 11 comparison changes scheduling, placement and kernels together.
+
 | Day | What we tried | Result | Verdict |
 |---|---|---|---|
-| [Day 8](docs/JOURNEY.md) · Nov 18 | Plan: prune, repair, reward-trained router, lookups, a nightly gate | no result yet | next |
-| [Day 7](docs/JOURNEY.md) · Nov 16–17 | Expert layer in Mojo, on llama.cpp's own CUDA stream | 31.9 → 49–54 tok/s | kept |
-| [Day 6](docs/JOURNEY.md) · Nov 6–7 | Profile from my chats + exclusive tiers + CPU while GPU | 17.7 → 22.2 tok/s vs stock | kept |
-| [Day 5](docs/JOURNEY.md) · Nov 6 | Qwen 4 architecture on 2× 3090, every trick measured | 21–24 tok/s, bit-exact | kept |
-| [Day 4](docs/JOURNEY.md) · Nov 6 | Per-expert placement and two lanes on a 122B | 2.4–3.6× slower by default | dropped |
+| [Day 11](docs/JOURNEY.md) · Nov 25–26 | Five alternating runs per configuration, two GPUs at 250 W each | 39.2 and 37.7 vs 23.1 tok/s stock, best and stock both scored 60/62, different text | kept |
+| [Day 10](docs/JOURNEY.md) · Nov 21–24 | 3-bit cold experts | Higher KL divergence than 25% pruning | dropped |
+| [Day 9](docs/JOURNEY.md) · Nov 19–20 | Nightly optimization | No candidate passed the quality checks | rejected |
+| [Day 8](docs/JOURNEY.md) · Nov 18 | Set criteria for nightly tests | Frozen evaluation | plan |
+| [Day 7](docs/JOURNEY.md) · Nov 16–17 | Mojo expert layer on llama.cpp’s CUDA stream | 49.3 and 53.9 vs 31.9 tok/s pinned the previous night | exploratory |
 
 [All days →](docs/JOURNEY.md)
 
@@ -27,15 +29,15 @@ Could a home assistant give each person their own small model (a LoRA) from a de
 | 1 | Can Theta read what a LoRA does? (5 very different tasks) | Theta 97.5%, plain weight stats 100% | too easy |
 | 2 | Same with 4 near-identical tasks; blend two skills in Theta's space | Theta 87.5% vs stats 95.8%; blends 0/3 | failed |
 | 3 | A LoRA from a description only (6 unseen tasks) | Theta 46.0% · prompt 54.1% · direct weights 63.9% | Theta failed |
-| 4 | A LoRA from a description + 8 examples (27 unseen tasks, 16 personal) | 88.9% vs 82.2% for the same examples in the prompt, 0.94 s | promising |
+| 4 | A LoRA from a description + 8 examples (simulated users, 27 unseen tasks, 16 personal) | 88.9% vs 82.2% for the same examples in the prompt, 0.94 s | promising |
 
 ## Biggest gains so far
 
-- **79% vs 44%:** a profile from my own chats; its top 30% of experts serve 79% of picks in new conversations, someone else's profile 44% (Day 6).
-- **31.9 → 49–54 tok/s decode:** the Mojo expert layer, back to back against my pinned llama.cpp stack (Day 7).
+- **79% vs 44%:** a profile from my own chats; its top 30% of experts serve 79% of picks in new conversations, someone else's coding profile 44% (Day 6). Person and topic both changed.
+- **31.9 → 49–54 tok/s decode:** the Mojo expert layer, compared with the prior night’s pinned llama.cpp reference (Day 7).
 - **17.7 → 22.2 tok/s decode:** profile + exclusive tiers + CPU while GPU, against stock llama.cpp on held-out chat prompts (Day 6).
 
-Each number compares against its own reference on the same day.
+Compare results only within each experiment.
 
 ## Learn more
 

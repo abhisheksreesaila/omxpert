@@ -50,7 +50,7 @@ The [site version](https://abhisheksreesaila.github.io/omxpert/journey.html#stor
 | 8 · Day 7 midday | What if the GPU never waits for the CPU? | 41.0 → 49.3 / 53.9 tok/s | the overhead to remove was 1.2 ms, not 5; one unexplained power-off |
 | 9 · Day 8, next | Can the experts learn me, every night? | ~50 tok/s → ? | published work warns fewer misses usually cost quality |
 
-Speed pairs were measured the same day against the reference named; references changed between days, so compare within a row, not across rows. From 19 Nov the nightly loop adds one frame per night (files in [`nights/`](nights/SCHEMA.md)).
+The Day 7 pinned reference came from the previous night. Prompts, cache state and desktop load varied across days. Compare results within each row. From 19 Nov the nightly loop adds one frame per night (files in [`nights/`](nights/SCHEMA.md)).
 
 ---
 
@@ -196,7 +196,7 @@ Speed pairs were measured the same day against the reference named; references c
 
 ✅ **Worked**
 - **The combined stack beats stock llama.cpp:** 22.2 / 21.1 vs 17.7 / 15.7 tok/s decode, prompts 218 / 202 vs 108 / 83.
-- **The profile is personal:** 30% of experts serve 79% of picks in new chat sessions; someone else's (coding) profile serves 44%. 2,000 tokens of history are enough.
+- **The profile predicted later chats:** 30% of experts serve 79% of picks in new chat sessions; someone else's (coding) profile serves 44%. This test used 2,000 tokens of history. Both person and topic changed.
 - Three prompt-path fixes took pinned mode from 3,148 page faults per token to 48.
 - `omxpert/profile.sh` learns your experts from your own text; `STACK=pinned omxpert/run.sh` serves them.
 
@@ -216,7 +216,7 @@ Speed pairs were measured the same day against the reference named; references c
 
 ## Day 7 · Nov 16–17 (Mojo, autopilot) 🔥 What if the expert layer is ours, written in Mojo, below the usual level?
 
-**Tried.** About 2,700 lines of Mojo for Qwen3.8-Flash-Next's expert layer: our own Q4_K / Q5_1 GPU kernels read straight from the GGUF, the same source compiled for the CPU, hot experts on the GPUs and cold ones on the CPU, handed over through a pinned-memory mailbox. Plugged into llama.cpp as a custom op overnight, then moved onto llama.cpp's own CUDA stream the next morning. Measured back to back against my pinned llama.cpp stack from Day 6.
+**Tried.** About 2,700 lines of Mojo for Qwen3.8-Flash-Next's expert layer: our own Q4_K / Q5_1 GPU kernels read straight from the GGUF, the same source compiled for the CPU, hot experts on the GPUs and cold ones on the CPU, handed over through a pinned-memory mailbox. Plugged into llama.cpp as a custom op overnight, then moved onto llama.cpp's own CUDA stream the next morning. I compared the results with the pinned llama.cpp reference from the previous night.
 
 ✅ **Worked**
 - **MoE time per token: 8.6 ms vs llama.cpp's 24.7** (all 48 layers, one token, my profile, quiet machine).
@@ -324,9 +324,9 @@ Speed pairs were measured the same day against the reference named; references c
 
 ## Where it stands
 
-- **Mojo expert layer, on llama.cpp's own stream:** ~49–54 tok/s decode on short chat for Qwen3.8-Flash-Next (125B MoE + 51B n-gram table, 111 GB at 4-bit) on 2× RTX 3090 + 64 GB RAM, measured back to back against my pinned llama.cpp stack at 31.9. Greedy text byte-identical across paths.
+- **Mojo expert layer, on llama.cpp's own stream:** ~49–54 tok/s decode on short chat for Qwen3.8-Flash-Next (125B MoE + 51B n-gram table, 111 GB at 4-bit) on 2× RTX 3090 + 64 GB RAM, compared with 31.9 tok/s from the previous night’s pinned reference. Greedy text byte-identical across paths.
 - **Long context holds up:** a 25K-token prompt at 181–187 tok/s (pinned stack 163), decode afterwards near 38 tok/s (27). Short prompts are level with llama.cpp, not ahead.
-- **The learning is personal:** 30% of experts serve 79% of picks in new conversations from my profile; someone else's profile serves 44%. On text unlike my chats, the stack can be slower than stock.
+- **Person or topic? Both changed.** 30% of experts serve 79% of picks in new conversations from my profile; someone else's profile serves 44%. On text unlike my chats, the stack can be slower than stock.
 - **The nightly loop runs (Day 9):** on my FROZEN chats the Mojo layer is 32.1 vs 20.5 tok/s for stock at the same task score; every candidate so far trades too much quality for its speed, and the gate itself sits below this test's noise (flagged). Day 10: shrinking cold experts to 3 bits costs more quality than pruning them. Day 11: with 5 alternating runs per arm the Mojo layer is 1.6–1.7× stock (39.2 / 37.7 vs 23.1 tok/s, ranges disjoint). The week ended with 1 full night of the 3 in a row the loop needed; the gates sit inside the test's own noise, which is the thing to fix before more nights.
 - **Prior art.** Expert offloading, profile-driven placement, learned prefetch, router tuning for locality and expert pruning all have prior work, listed in [PRIOR_ART.md](PRIOR_ART.md). The angle here is narrower: one person's profile and one person's nightly tuning, tested end to end on consumer hardware, including what failed.
 

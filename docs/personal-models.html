@@ -99,7 +99,7 @@ footer a { color: var(--ink2); }
         <tr><td class="num">2a</td><td>Same question, harder: 4 near-identical list tasks (shopping, to-do, packing, ingredients).</td><td>Theta 87.5% · random Theta 47.9% · plain statistics <b>95.8%</b></td><td><span class="v no">Failed</span></td></tr>
         <tr><td class="num">2b</td><td>Blend two skills into one LoRA inside Theta's space.</td><td>Won <b>0 of 3</b> skill pairs.</td><td><span class="v no">Failed</span></td></tr>
         <tr><td class="num">3</td><td>Make a LoRA from a <b>description only</b>. 38 tasks, 6 never seen.</td><td>Through Theta 46.0% (10.5 s) · description in the prompt 54.1% · writing the weights directly <b>63.9% (0.02 s)</b></td><td><span class="v no">Theta failed</span></td></tr>
-        <tr class="win"><td class="num">4</td><td>Make a LoRA from a <b>description + 8 of the person's examples</b>. 224 tasks (104 personal), 27 never seen.</td><td><b>88.9%</b> vs 82.2% for the same examples in the prompt · <b>0.94 s</b> per LoRA</td><td><span class="v ok">Promising</span></td></tr>
+        <tr class="win"><td class="num">4</td><td>Make a LoRA from a <b>description + 8 of the person's examples</b>. Simulated users · 224 tasks (104 personal), 27 held out.</td><td><b>88.9%</b> vs 82.2% for the same examples in the prompt · <b>0.94 s</b> per LoRA</td><td><span class="v ok">Promising</span></td></tr>
       </tbody>
     </table></div>
     <p class="cap">Score = share of a trained LoRA's gain over the base model, on tasks held out from everything. Base model: Qwen2.5-0.5B-Instruct. Colab L4/T4 GPUs, 52 compute units in total.</p>
@@ -107,7 +107,7 @@ footer a { color: var(--ink2); }
 
   <section id="round4">
     <div class="eyebrow">Round 4, closer</div>
-    <h2>Personal tasks are where it pulled ahead of prompting.</h2>
+    <h2>Personal tasks with simulated users showed the largest gain.</h2>
     <p class="body">We simulated 8 kinds of people who want the <b>same job done differently</b>: their own store aisle names, their own JSON keys, their own to-do style and tone. The list of 27 test tasks was locked (and fingerprinted) before anything was trained, and we allowed ourselves 3 looks at it. It passed on the first.</p>
     <div class="tw"><table>
       <thead><tr><th>Method</th><th>All 27</th><th>Personal (16)</th><th>Never-seen words (12)</th><th>Time</th></tr></thead>

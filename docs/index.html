@@ -134,7 +134,20 @@ footer a { color: var(--acc); }
 html.lock, html.lock body { overflow: hidden; }
 </style>
 <script>document.documentElement.classList.add("js")</script>
-</head>
+<style>
+#mission{padding-top:clamp(32px,5vw,62px)}#mission h1{font-size:clamp(37px,5vw,62px);max-width:22ch;text-wrap:balance}
+.run-card{max-width:800px;margin:26px 0 0;padding:clamp(16px,3vw,30px)}
+.runswitch{display:flex;flex-wrap:wrap;gap:8px}
+.runswitch button{border-radius:24px;background:var(--t2);border:1px solid var(--line);padding:10px 14px;color:var(--ink);cursor:pointer;font:550 14px var(--sans)}
+.runswitch [aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.run-card .trial h2{font-size:clamp(22px,3vw,28px);margin:20px 0 8px}
+.run-card .trial p,.run-card .hardware{font:400 16px/1.5 var(--sans);margin:12px 0;color:var(--ink2)}
+.run-card .hardware{font-size:14px;border-top:1px solid var(--line);padding-top:14px;margin-bottom:0}
+.speed{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;font-size:15px}
+.rail{height:10px;background:var(--line);margin:6px 0 12px;border-radius:3px}.rail i{display:block;height:100%;border-radius:3px;background:var(--acc)}.speed:first-of-type+.rail i{background:var(--ram)}
+#mission a,#now a{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}.trial[hidden]{display:none}
+@media(max-width:600px){.runswitch button{font-size:12px;padding:9px}.runswitch{gap:5px}}
+</style></head>
 <body>
 <header class="top">
   <a class="brand" href="#top"><span>omxpert</span> <span class="rtag">Research</span></a>
@@ -143,13 +156,38 @@ html.lock, html.lock body { overflow: hidden; }
 
 <main id="top" class="wrap">
   <section id="mission">
-    <div class="eyebrow"><span class="rtag">omxlabs research</span>&nbsp; an open experiment · November 2026</div>
-    <h1>Can a 125B MoE run well <span class="acc">on a desktop?</span></h1>
-    <p class="sub">Can we optimise <b>Qwen3.8-Flash-Next</b> (125B mixture of experts, the Qwen 4 preview architecture) for local AI? Today that means <b>2× RTX 3090 (48 GB of GPU memory) + 64 GB RAM</b>. Could smaller setups work too?</p>
-    <div class="card idea rv">
-      <p><b>The idea.</b> Mixture of experts is the baseline now: nearly every new model is one, and each token wakes only a few of its thousands of experts.</p>
-      <p>So why carry every generic expert at full cost? <b>Choose our own experts:</b> keep the ones my work actually uses, specialised and personal, close to the GPU, and make the rest cheap.</p>
+    <div class="eyebrow"><span class="rtag">omxlabs research</span>&nbsp; an open experiment · 2026</div>
+    <h1>Can my chats predict what belongs <span class="acc">on my GPU?</span></h1>
+    <p class="sub">A 125B mixture-of-experts model uses a few groups of weights for each token. I kept the experts my chats used most on two RTX 3090s and ran the rest on the CPU. Here’s how that changed the wait for an answer.</p>
+    <div id="runs" class="card run-card">
+      <div class="runswitch" role="group" aria-label="Choose a benchmark">
+        <button aria-pressed="true">Nov 25–26 · Stock</button>
+        <button aria-pressed="false">Nov 16–17 · Pinned</button>
+      </div>
+      <div aria-live="polite">
+        <div class="trial">
+          <h2>Five alternating runs per configuration</h2>
+          <p>Median decode speed in tokens per second · fixed chats · 250 W per GPU · CPU boost off</p>
+          <div class="speed">Stock llama.cpp <b>23.1</b></div><div class="rail"><i style="width:38.5%"></i></div>
+          <div class="speed">Mojo expert layer A <b>39.2</b></div><div class="rail"><i style="width:65.33%"></i></div>
+          <div class="speed">Mojo expert layer B <b>37.7</b></div><div class="rail"><i style="width:62.83%"></i></div>
+          <p>The fastest variant and stock both scored <b>60 of 62</b> on the task set. Their greedy text diverged on token two. This comparison includes placement, scheduling and kernel changes.</p>
+          <a href="journey.html#d11">Inspect Day 11 ↗</a>
+        </div>
+        <div class="trial" hidden>
+          <h2>Two short chats with a different baseline</h2>
+          <p>Decode speed in tokens per second · prior night’s pinned-expert baseline · power settings not matched to Day 11</p>
+          <div class="speed">Pinned llama.cpp <b>31.9</b></div><div class="rail"><i style="width:53.17%"></i></div>
+          <div class="speed">Mojo run 1 <b>49.3</b></div><div class="rail"><i style="width:82.17%"></i></div>
+          <div class="speed">Mojo run 2 <b>53.9</b></div><div class="rail"><i style="width:89.83%"></i></div>
+          <p>All three found a code hidden in a long prompt. That checks retrieval only. The later study used a broader task set and a stock baseline. Compare speeds within each experiment.</p>
+          <a href="https://github.com/abhisheksreesaila/omxpert-mojo#what-has-worked-so-far">Inspect Day 7 runs ↗</a>
+        </div>
+      </div>
+      <p class="hardware">Qwen3.8-Flash-Next · 48 GB VRAM + 64 GB RAM · One machine, one user’s chats</p>
     </div>
+    <p class="sub"><b>Was it the person or the topic?</b> The most active 30% of experts in my profile covered 79% of picks in new chats. Another person’s coding profile covered 44%. Both variables changed. Next I’d compare different people on the same task, then one person across tasks.</p>
+    <p class="sub"><a href="https://abhisheksreesaila.github.io/omxpert-mojo/">See how a token travels ↗</a> · <a href="https://github.com/abhisheksreesaila/omxpert/blob/main/docs/JOURNEY.md">Open the research log ↗</a></p>
   </section>
 
   <section id="tried">
@@ -158,7 +196,7 @@ html.lock, html.lock body { overflow: hidden; }
     <table class="days-t rv">
       <thead><tr><th>Day</th><th>What we tried</th><th>Result</th><th class="ds">Verdict</th></tr></thead>
       <tbody>
-        <tr><td class="dd"><a class="open" href="personal-models.html">Side branch</a><small>Dec 8–9</small></td><td class="dw">Personal models: a LoRA per person from a description + 8 examples (4 rounds)</td><td class="dr">88.9% vs 82.2% for prompting, 0.94 s per LoRA</td><td class="ds"><span class="st kept">promising</span><span class="chev" aria-hidden="true">›</span></td></tr>
+        <tr><td class="dd"><a class="open" href="personal-models.html">Side branch</a><small>Dec 8–9</small></td><td class="dw">Simulated users · a LoRA per person from a description + 8 examples (4 rounds)</td><td class="dr">88.9% vs 82.2% for prompting, 0.94 s per LoRA</td><td class="ds"><span class="st kept">promising</span><span class="chev" aria-hidden="true">›</span></td></tr>
         <tr data-day="d11"><td class="dd"><a class="open" href="journey.html#d11">Day 11</a><small>Nov 25–26</small></td><td class="dw">Speed with 5 alternating runs per arm; quality repeat; the week ends</td><td class="dr">1.6–1.7× stock (39.2 / 37.7 vs 23.1 tok/s)</td><td class="ds"><span class="st kept">kept</span><span class="chev" aria-hidden="true">›</span></td></tr>
         <tr data-day="d10"><td class="dd"><a class="open" href="journey.html#d10">Day 10</a><small>Nov 21–24</small></td><td class="dw">Cold experts at 3 bits; speed noise; guess the next layer early</td><td class="dr">3-bit cold KL 0.157, worse than pruning; power cuts</td><td class="ds"><span class="st dropped">dropped</span><span class="chev" aria-hidden="true">›</span></td></tr>
         <tr data-day="d9"><td class="dd"><a class="open" href="journey.html#d9">Day 9</a><small>Nov 19–20</small></td><td class="dw">First night: prune, skip, router, lookup vs the gate</td><td class="dr">+57% vs stock; every candidate rejected</td><td class="ds"><span class="st dropped">rejected</span><span class="chev" aria-hidden="true">›</span></td></tr>
@@ -176,21 +214,9 @@ html.lock, html.lock body { overflow: hidden; }
   </section>
 
   <section id="now">
-    <div class="eyebrow rv">Where it stands</div>
-    <div class="nowrow rv">
-      <div class="card us"><div class="n">49–54<small>tok/s decode</small></div><p><b>Today's best:</b> my Mojo expert layer inside llama.cpp, short chat, against 31.9 for my pinned llama.cpp stack measured back to back. After a 25K-token prompt: 38 vs 27.</p></div>
-      <div class="card"><span class="k">Next</span><p><b>The nightly loop:</b> prune, repair, reward-train the router and try lookups on my own chats, and keep only what passes a frozen test. One storyboard frame per night.</p></div>
-    </div>
-  </section>
-
-  <section id="gains">
-    <div class="eyebrow rv">Biggest gains so far</div>
-    <ul class="gains rv">
-      <li><span class="n">79% vs 44%</span><span class="t"><b>A profile from my own chats</b>: its top 30% of experts serve 79% of picks in new conversations; someone else's profile serves 44% (Day 6).</span></li>
-      <li><span class="n">31.9 → 49–54</span><span class="t"><b>The Mojo expert layer</b>, tok/s decode on short chat, measured back to back against my pinned llama.cpp stack (Day 7).</span></li>
-      <li><span class="n">17.7 → 22.2</span><span class="t"><b>Profile + exclusive tiers + CPU while GPU</b>, tok/s decode against stock llama.cpp on my held-out chat prompts, interleaved servers (Day 6).</span></li>
-    </ul>
-    <p class="cap rv">Each number compares against its own reference on the same day; references changed between days.</p>
+    <div class="eyebrow">What didn’t work</div>
+    <h2 id="gains">A good guess can still cost too much.</h2>
+    <p class="sub">Five speculative tokens needed 3.6 times as many infrequently used experts as one. Fetching their weights from desktop memory made verification expensive. Short chats slowed down. <a href="journey.html#d7">See the failed experiment ↗</a></p>
   </section>
 
   <section id="learn">
@@ -298,5 +324,11 @@ html.lock, html.lock body { overflow: hidden; }
   if (/^d\d+$/.test(q.get("open") || "")) open(q.get("open"));
 })();
 </script>
-</body>
+<script>
+const tabs=document.querySelectorAll(".runswitch button");
+tabs.forEach((button,i)=>button.onclick=()=>{
+  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  document.querySelectorAll('.trial').forEach((trial,j)=>trial.hidden=i!==j);
+});
+</script></body>
 </html>
